@@ -28,7 +28,7 @@
 
 const PERSONNE = {
   prenom: "Quentin",
-  naissance: "1995-03-14", // ⚠️ exemple : à remplacer par la vraie date
+  naissance: "1988-12-08",
   titre: "Ma timeline",
   sousTitre: "De ma naissance à aujourd'hui, les moments qui comptent.",
 };
@@ -45,47 +45,36 @@ const CALQUES = {
 };
 
 const EVENEMENTS = [
-  /* ───────────── Ma vie (EXEMPLES À REMPLACER) ───────────── */
-  {
-    date: "1995-03-14",
-    titre: "Naissance",
-    icone: "👶",
-    calque: "perso",
-    description: "Le tout début de l'histoire.\n\n(Exemple : remplace ce texte par le vrai récit.)",
-  },
-  { date: "1998-09", titre: "Entrée en maternelle", icone: "🎒", calque: "etudes",
-    description: "Premier cartable, premiers copains. (Exemple)" },
-  { date: "2001-09", titre: "Entrée au CP", icone: "✏️", calque: "etudes",
-    description: "On apprend à lire et à écrire. (Exemple)" },
-  { date: "2006-09", fin: "2010-06", titre: "Collège", icone: "🏫", calque: "etudes",
-    description: "Quatre années de collège. (Exemple)" },
-  { date: "2010-09", fin: "2013-07", titre: "Lycée", icone: "📚", calque: "etudes",
-    description: "Le lycée, jusqu'au bac. (Exemple)" },
-  { date: "2013-07-05", titre: "Bac en poche", icone: "🎓", calque: "etudes",
-    description: "Résultats du bac : admis ! (Exemple)" },
-  { date: "2013-09", fin: "2018-06", titre: "Études supérieures", icone: "🎓", calque: "etudes",
-    description: "Cinq ans d'études. (Exemple)" },
-  { date: "2016-02", fin: "2016-06", titre: "Semestre à l'étranger", icone: "✈️", calque: "voyages",
-    description: "Un semestre Erasmus inoubliable. (Exemple)" },
-  { date: "2017-08", titre: "Road trip entre amis", icone: "🚐", calque: "voyages",
-    description: "Trois semaines sur la route. (Exemple)" },
-  { date: "2018-09-03", titre: "Premier emploi", icone: "💼", calque: "pro",
-    description: "Le premier jour du premier job. (Exemple)" },
-  { date: "2018-09", fin: "2022-08", titre: "Premier poste", calque: "pro",
-    description: "Quatre ans dans la première entreprise. (Exemple)" },
-  { date: "2019-06", titre: "Une rencontre", icone: "❤️", calque: "perso",
-    description: "Une rencontre qui change tout. (Exemple)" },
-  { date: "2021-10", titre: "Premier appartement", icone: "🏠", calque: "perso",
-    description: "Les clés de chez soi. (Exemple)" },
-  { date: "2022-09", fin: "aujourd'hui", titre: "Nouveau poste", calque: "pro",
-    description: "Un nouveau chapitre professionnel. (Exemple)" },
-  { date: "2023-06-17", titre: "Mariage", icone: "💍", calque: "perso",
-    description: "Le grand jour. (Exemple)" },
-  { date: "2025-04", titre: "Voyage au Japon", icone: "🗾", calque: "voyages",
-    description: "Tokyo, Kyoto, Osaka. (Exemple)" },
+  /* ───────────── Ma vie ───────────── */
+  { date: "1988-12-08", titre: "Naissance", icone: "🌟", calque: "perso",
+    description: "Le tout début de l'histoire." },
+
+  // Scolarité : dates estimées d'après la date de naissance (à ajuster si besoin)
+  { date: "1991-09", fin: "1994-07", titre: "Maternelle", icone: "🎒", calque: "etudes",
+    description: "Premier cartable, premiers copains." },
+  { date: "1994-09", titre: "Entrée au CP", icone: "✏️", calque: "etudes",
+    description: "On apprend à lire et à écrire." },
+  { date: "1994-09", fin: "1999-07", titre: "École primaire", calque: "etudes",
+    description: "Du CP au CM2." },
+  { date: "1999-09", fin: "2003-07", titre: "Collège", icone: "🏫", calque: "etudes",
+    description: "De la 6e à la 3e." },
+  { date: "2003-09", fin: "2006-07", titre: "Lycée", icone: "📚", calque: "etudes",
+    description: "De la seconde à la terminale." },
+  { date: "2006-07", titre: "Bac en poche", icone: "🎓", calque: "etudes",
+    description: "Le baccalauréat est en poche !" },
+
+  // Famille
+  { date: "2019-07-20", titre: "Mariage avec Aurélie", icone: "💍", calque: "perso",
+    description: "Quentin et Aurélie se disent oui." },
+  { date: "2020-12-05", titre: "Naissance d'Auguste", icone: "👶", calque: "perso",
+    description: "Bienvenue à Auguste, le premier enfant de Quentin et Aurélie." },
+  { date: "2023-02", titre: "Naissance de Maxime", icone: "👶", calque: "perso",
+    description: "Bienvenue à Maxime, le deuxième enfant de Quentin et Aurélie." }, // ⚠️ jour exact à préciser (ex. "2023-02-14")
 
   /* ───────────── Le monde autour ─────────────
      Les événements du monde antérieurs à la naissance sont masqués automatiquement. */
+  { date: "1989-11-09", titre: "Chute du mur de Berlin", icone: "🧱", calque: "histoire",
+    description: "Le mur qui séparait Berlin depuis 1961 tombe : la fin de la guerre froide approche." },
   { date: "1998-07-12", titre: "La France championne du monde", icone: "⚽", calque: "histoire",
     description: "Victoire 3-0 face au Brésil au Stade de France." },
   { date: "2000-01-01", titre: "Passage à l'an 2000", icone: "🎆", calque: "histoire",

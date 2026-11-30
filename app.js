@@ -818,7 +818,7 @@
   const pointeurs = new Map();
   let glisseEnCours = null;
   let pince = null;
-  const dansZone = (y) => y > geo.Y - (geo.mobile ? 210 : 280) && y < geo.Y + (geo.mobile ? 170 : 210);
+  const dansZone = (y, x) => !(sel && !geo.mobile && x > geo.W - PANNEAU - 20) && y > geo.Y - (geo.mobile ? 210 : 280) && y < geo.Y + (geo.mobile ? 170 : 210);
 
   function periodeA(x, y) {
     for (let i = periodes.length - 1; i >= 0; i--) {
@@ -864,7 +864,7 @@
     if (e.pointerType !== 'mouse') {
       loupe.px = e.clientX;
       if (!loupe.vue) loupe.x = loupe.px;
-      loupe.cible = dansZone(e.clientY) && pointeurs.size === 1 ? 1 : 0;
+      loupe.cible = dansZone(e.clientY, e.clientX) && pointeurs.size === 1 ? 1 : 0;
     }
   });
 
@@ -901,7 +901,7 @@
       loupe.px = e.clientX;
       if (!loupe.vue) loupe.x = loupe.px;
       const surPanneau = e.target instanceof Element && e.target.closest('.detail, .commandes, .calques');
-      loupe.cible = dansZone(e.clientY) && !surPanneau ? 1 : 0;
+      loupe.cible = dansZone(e.clientY, e.clientX) && !surPanneau ? 1 : 0;
     }
     if (e.pointerType === 'mouse' && !glisseEnCours) majBulle(e.clientX, e.clientY);
   });
