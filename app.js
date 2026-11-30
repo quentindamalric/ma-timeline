@@ -344,7 +344,7 @@
       el.style.setProperty('--l', l.toFixed(3));
       el.style.setProperty('--l2', l2.toFixed(3));
       // Empêche l'étiquette de dépasser du bord de l'écran.
-      if (!e.lw || l > 0.01) e.lw = e.etiquette.offsetWidth || 120;
+      if (!e.lw || (l > 0.01 && Math.abs(l2 - (e.l2mesure || 0)) > 0.05)) { e.lw = e.etiquette.offsetWidth || 120; e.l2mesure = l2; }
       const demi = (e.lw * s) / 2 + 8;
       const dx = e.xs - demi < 0 ? demi - e.xs : e.xs + demi > geo.W ? geo.W - demi - e.xs : 0;
       el.style.setProperty('--dx', `${(dx / Math.max(s, 0.01)).toFixed(1)}px`);
@@ -671,8 +671,8 @@
       ressort(p, CALS[p.calque].on && X(p.t) < revealCourant ? 1 : 0, dt);
     }
 
-    loupe.force = lerp(loupe.force, loupe.cible, reduit ? 1 : amorti(0.09, dt));
-    loupe.x = loupe.vue ? lerp(loupe.x, loupe.px, reduit ? 1 : amorti(0.2, dt)) : loupe.px;
+    loupe.force = lerp(loupe.force, loupe.cible, reduit ? 1 : amorti(loupe.cible ? 0.12 : 0.2, dt));
+    loupe.x = loupe.vue ? lerp(loupe.x, loupe.px, reduit ? 1 : amorti(0.38, dt)) : loupe.px;
     if (loupe.force > 0.01) loupe.vue = true; else if (loupe.cible === 0) loupe.vue = false;
 
     // Intro : la flèche se dessine de gauche à droite
@@ -710,9 +710,10 @@
   let vise = null;        // moment visé par la loupe
   let viseAffiche = null; // moment dont le contenu est affiché
   let contenuA = 0;       // opacité animée du contenu
+  let curseurMain = false;
 
   function chercherVise() {
-    if (loupe.force < 0.35 || sel || glisseEnCours || pince) return null;
+    if (loupe.force < 0.35 || sel || (glisseEnCours && glisse > 6) || pince) return vise && glisseEnCours && glisse <= 6 ? vise : null;
     let best = null, dist = geo.Rc * 0.8;
     for (const e of ponctuels) {
       if (!CALS[e.calque].on || e.v < 0.5) continue;
@@ -751,7 +752,8 @@
   function majContenuLoupe() {
     vise = chercherVise();
     if (vise) bulle.hidden = true;
-    if (!glisseEnCours) scene.classList.toggle('main', !!vise || !!survolP);
+    const main = !glisseEnCours && (!!vise || !!survolP);
+    if (main !== curseurMain) { curseurMain = main; scene.classList.toggle('main', main); }
     if (vise && vise !== viseAffiche) { viseAffiche = vise; remplirLoupe(vise); }
     contenuA = sel ? 0 : lerp(contenuA, vise ? 1 : 0, reduit ? 1 : 0.2);
     loupeEl.style.setProperty('--contenu', contenuA.toFixed(3));
@@ -996,7 +998,12 @@
   const pointeurs = new Map();
   let glisseEnCours = null;
   let pince = null;
-  const dansZone = (y) => !sel && y > geo.Y - (geo.mobile ? 210 : 280) && y < geo.Y + (geo.mobile ? 170 : 210);
+  // On entre dans la loupe près de la flèche ; on en sort dès qu'on s'éloigne un peu.
+  const dansZone = (y) => {
+    if (sel) return false;
+    const dy = Math.abs(y - geo.Y);
+    return dy < geo.Rc * (loupe.cible > 0 ? 0.8 : 0.55);
+  };
 
   function periodeA(x, y) {
     for (let i = periodes.length - 1; i >= 0; i--) {
@@ -1014,7 +1021,6 @@
   function majBulle(x, y) {
     const p = periodeA(x, y);
     survolP = p;
-    scene.classList.toggle('main', !!p);
     if (!p || loupe.cible > 0) { bulle.hidden = true; return; }
     bulle.replaceChildren(el('strong', null, `${p.icone !== '✦' ? p.icone + ' ' : ''}${p.titre}`), el('em', null, `${texteDate(p.d, true)} → ${texteDate(p.f, true)}`));
     bulle.hidden = false;
@@ -1092,7 +1098,7 @@
       if (glisse < 8 && e.type === 'pointerup') {
         const surMarqueur = e.target instanceof Element && e.target.closest('.marqueur');
         if (!surMarqueur) {
-          const p = periodeA(e.clientX, e.clientY) || (vise && e.pointerType === 'mouse' ? vise : null);
+          const p = (vise && e.pointerType === 'mouse' ? vise : null) || periodeA(e.clientX, e.clientY);
           if (p) selectionner(p);
           else if (sel) fermer();
         }
