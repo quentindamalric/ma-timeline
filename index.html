@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ma timeline</title>
+  <meta name="description" content="La fresque chronologique d'une vie, de la naissance à aujourd'hui.">
+  <meta name="theme-color" content="#0b0d1a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ciel" aria-hidden="true">
+    <div class="aurore a1"></div><div class="aurore a2"></div><div class="aurore a3"></div>
+  </div>
+
+  <main class="scene" id="scene" aria-label="Fresque chronologique">
+    <canvas id="fresque"></canvas>
+    <div class="marqueurs" id="marqueurs"></div>
+    <div class="loupe" id="loupe" aria-hidden="true"><span class="loupe-date" id="loupe-date"></span></div>
+  </main>
+
+  <header class="entete">
+    <h1 id="titre">Ma timeline</h1>
+    <p id="sous-titre"></p>
+  </header>
+
+  <nav class="calques" id="calques" aria-label="Calques affichés"></nav>
+
+  <div class="bas-de-page">
+    <div class="commandes" role="group" aria-label="Zoom">
+      <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+      <button id="zoom-tout" type="button">Toute la vie</button>
+      <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+    </div>
+    <p class="astuce" id="astuce"></p>
+  </div>
+
+  <div class="bulle" id="bulle" hidden></div>
+
+  <aside class="detail" id="detail" aria-hidden="true" aria-live="polite">
+    <button class="fermer" id="fermer" type="button" aria-label="Fermer">×</button>
+    <div class="detail-contenu" id="detail-contenu"></div>
+    <div class="detail-nav">
+      <button id="precedent" type="button">← Précédent</button>
+      <button id="suivant" type="button">Suivant →</button>
+    </div>
+  </aside>
+
+  <div class="erreur" id="erreur" hidden></div>
+
+  <script>
+    // Affiche un message clair si evenements.js contient une faute de frappe.
+    window.addEventListener('error', function (e) {
+      if (!e.filename || e.filename.indexOf('evenements.js') === -1) return;
+      var el = document.getElementById('erreur');
+      el.hidden = false;
+      el.textContent = 'Oups, il y a une erreur dans evenements.js (ligne ' + e.lineno +
+        ') : vérifie les virgules, les guillemets et les accolades autour de cette ligne.';
+    });
+  </script>
+  <script src="evenements.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

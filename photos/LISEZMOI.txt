@@ -1,0 +1,2 @@
+Dépose ici les photos de la fresque (jpg, png, webp).
+Puis, dans evenements.js : photo: "photos/nom-du-fichier.jpg"
