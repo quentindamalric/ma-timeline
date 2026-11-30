@@ -68,11 +68,8 @@ const EVENEMENTS = [
     description: "Quentin et Aurélie se disent oui." },
   { date: "2020-12-05", titre: "Naissance d'Auguste", icone: "👶", calque: "perso",
     description: "Bienvenue à Auguste, le premier enfant de Quentin et Aurélie." },
-  { date: "2023-02", titre: "Naissance de Maxime", icone: "👶", calque: "perso",
-    description: "Bienvenue à Maxime, le deuxième enfant de Quentin et Aurélie." }, // ⚠️ jour exact à préciser (ex. "2023-02-14")
-
-  { date: "2024-02-08", titre: "Naissance de Lucie", icone: "👶", calque: "perso",
-    description: "Bienvenue à Lucie !" },
+  { date: "2024-02-08", titre: "Naissance de Maxime", icone: "👶", calque: "perso",
+    description: "Bienvenue à Maxime, le deuxième enfant de Quentin et Aurélie." },
 
   /* ───────────── Le monde autour ─────────────
      Les événements du monde antérieurs à la naissance sont masqués automatiquement. */
