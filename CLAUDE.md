@@ -12,7 +12,7 @@ Le propriétaire n'est pas développeur : réponds en français, simplement, et 
 ## Règles
 - HTML/CSS/JS vanilla, sans build, sans framework ni dépendance npm. Le site doit marcher en ouvrant `index.html` directement et sur GitHub Pages.
 - Utilise des chemins relatifs (pas de `/` en tête), pour que le site fonctionne avec ou sans nom de domaine.
-- Format d'un moment : `{ date, fin?, titre, icone?, calque, description?, photo?|photos?, lien? }`. Dates : `AAAA-MM-JJ`, `AAAA-MM`, `AAAA`, `JJ/MM/AAAA`, ou `"aujourd'hui"` pour `fin`.
+- Format d'un moment : `{ date, fin?, titre, icone?, calque, description?, lieu?, photo?|photos?, lien? }`. Dates : `AAAA-MM-JJ`, `AAAA-MM`, `AAAA`, `JJ/MM/AAAA`, ou `"aujourd'hui"` pour `fin`.
 - Le `calque` doit exister dans `CALQUES`. `enDessous: true` place un calque sous la flèche.
 - Garde les commentaires en français de `evenements.js` : ils servent de mode d'emploi.
 - Après une modification, vérifie que `evenements.js` reste du JavaScript valide (`node --check evenements.js`).

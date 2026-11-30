@@ -35,6 +35,8 @@ Copie-colle un bloc comme celui-ci dans la liste `EVENEMENTS` :
 - **icone** : n'importe quel emoji (🎓 ❤️ 💍 🏠 ✈️ 💼 🎉 🐶 …)
 - **calque** : la catégorie (`perso`, `etudes`, `pro`, `voyages`, `histoire`…)
 - **description** : le texte détaillé. Pour faire un nouveau paragraphe, écris `\n\n`.
+- **lieu** (facultatif) : où ça s'est passé, par exemple `"Lyon"`
+- **photos** (facultatif) : `photos: ["photos/a.jpg", "photos/b.jpg"]`. La première s'affiche en grand dans la fiche, les autres en galerie.
 - ⚠️ N'oublie pas la **virgule** après l'accolade `}`.
 
 Si tu fais une faute de frappe, le site affiche un message rouge qui indique la ligne à corriger.

@@ -23,7 +23,11 @@
         description le texte détaillé (sauter une ligne avec \n\n)
         photo       ex. "photos/bac.jpg" (dépose l'image dans le dossier photos)
         photos      plusieurs : ["photos/a.jpg", "photos/b.jpg"]
+        lieu        où ça s'est passé, ex. "Lyon" (facultatif)
         lien        une adresse web à ouvrir (facultatif)
+
+   🖼️ Photos : la première photo s'affiche en grand dans la fiche du moment
+      (et en fond dans la loupe), les suivantes forment une petite galerie.
    ========================================================================== */
 
 const PERSONNE = {
