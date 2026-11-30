@@ -185,7 +185,7 @@
     geo.dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(geo.W * geo.dpr);
     canvas.height = Math.round(geo.H * geo.dpr);
-    geo.Rc = clamp(Math.min(geo.W * 0.12, geo.H * 0.21), 92, 165);
+    geo.Rc = clamp(Math.min(geo.W * 0.15, geo.H * 0.22), 105, 200);
     majCibles();
     if (!geo.cx) { geo.cx = geo.cxCible; geo.Y = geo.Ycible; }
     if (toutVu) voirTout(false);
@@ -194,12 +194,12 @@
 
   /* ---------- Loupe (déformation « œil de poisson ») ---------- */
   const loupe = { x: -1e4, px: -1e4, force: 0, cible: 0, vue: false };
-  const DISTORSION = 3;
+  const DISTORSION = 4.2;
 
   function poisson(x) {
     const d = DISTORSION * loupe.force;
     if (d < 0.02) return x;
-    const R = geo.Rc * 1.35;
+    const R = geo.Rc * 1.7;
     const dx = x - loupe.x, ad = Math.abs(dx);
     if (ad >= R || ad < 1e-6) return x;
     const e = Math.exp(d);
@@ -213,10 +213,10 @@
   let nCouloirs = 1, nCouloirsAnim = 1;
   const H0 = () => clamp(10 + nCouloirsAnim * 7, 18, 46);
   function hBande(xs) {
-    const u = Math.abs(xs - loupe.x) / (geo.Rc * 1.05);
-    const b = u < 1 ? (1 - u * u) * (1 - u * u) : 0;
+    const u = Math.abs(xs - loupe.x) / (geo.Rc * 1.25);
+    const b = u < 1 ? Math.pow(0.5 + 0.5 * Math.cos(Math.PI * u), 1.4) : 0;
     const h0 = H0();
-    return h0 + (geo.Rc * 1.3 - h0) * b * loupe.force;
+    return h0 + (geo.Rc * 1.35 - h0) * b * loupe.force;
   }
   const PAD = 0.15;
   const hCouloir = (h) => (h * (1 - 2 * PAD)) / Math.max(1, nCouloirsAnim);
@@ -302,8 +302,9 @@
         if (o === e || (o.niv !== e.niv && o.niv !== e.niv + 1)) continue;
         place = Math.min(place, Math.abs(o.xs - e.xs));
       }
-      const l = sel === e ? 1 : doux(140, 160, place) * clamp(e.v, 0, 1);
-      const s = clamp(1 + (e.m - 1) * 0.42, 1, 1.75) * Math.max(0, e.v);
+      // Dans la loupe, les étiquettes laissent la place à la fiche d'aperçu.
+      const l = sel === e ? 1 : doux(140, 160, place) * clamp(e.v, 0, 1) * (1 - doux(1.25, 1.7, e.m));
+      const s = clamp(1 + (e.m - 1) * 0.3, 1, 1.8) * (vise === e ? 1.12 : 1) * Math.max(0, e.v);
       const el = e.el;
       const horsEcran = e.xs < -90 || e.xs > geo.W + 90;
       el.style.visibility = horsEcran ? 'hidden' : 'visible';
@@ -319,6 +320,7 @@
       el.style.zIndex = l > 0.5 ? 3 : 1;
       el.style.pointerEvents = e.v > 0.4 ? 'auto' : 'none';
       el.classList.toggle('actif', sel === e);
+      el.classList.toggle('vise', vise === e && sel !== e);
     }
     return actifs;
   }
@@ -432,7 +434,7 @@
       if (xb < -10 || xa > W + 10 || xa > revealX) continue;
       const a = Math.max(xa, -10), b = Math.min(xb, W + 10, revealX);
       const coul = CALS[p.calque].couleur;
-      const fort = p === sel || p === survolP;
+      const fort = p === sel || p === survolP || p === vise;
       const haut = (x) => { const h = hBande(x); return Y - h / 2 + h * PAD + p.lane * hCouloir(h) + 1; };
       const bas = (x) => haut(x) + hCouloir(hBande(x)) - 2;
       ctx.beginPath();
@@ -491,7 +493,7 @@
 
     if (b > a) {
       const chemin = cheminBande(a, b, xs0 > -40, xs1 < W + 40);
-      const hMax = geo.Rc * 1.3;
+      const hMax = geo.Rc * 1.35;
       const grad = ctx.createLinearGradient(0, Y - hMax / 2, 0, Y + hMax / 2);
       grad.addColorStop(0, 'rgba(255,255,255,0.15)');
       grad.addColorStop(1, 'rgba(255,255,255,0.05)');
@@ -534,7 +536,7 @@
         if (e.v < 0.02 || e.xs < -60 || e.xs > W + 60) continue;
         const h = hBande(e.xs);
         const coul = CALS[e.calque].couleur;
-        const s = clamp(1 + (e.m - 1) * 0.42, 1, 1.75) * e.v;
+        const s = clamp(1 + (e.m - 1) * 0.3, 1, 1.8) * (vise === e ? 1.12 : 1) * e.v;
         const r = (e.bas ? 15 : 19) * s;
         const y0 = Y + cote * (h / 2 + (e.bas ? 26 : 0));
         const y1 = e.y - cote * r;
@@ -617,8 +619,8 @@
       ressort(p, CALS[p.calque].on && X(p.t) < revealCourant ? 1 : 0, dt);
     }
 
-    loupe.force = lerp(loupe.force, loupe.cible, reduit ? 1 : amorti(0.14, dt));
-    loupe.x = loupe.vue ? lerp(loupe.x, loupe.px, reduit ? 1 : amorti(0.4, dt)) : loupe.px;
+    loupe.force = lerp(loupe.force, loupe.cible, reduit ? 1 : amorti(0.09, dt));
+    loupe.x = loupe.vue ? lerp(loupe.x, loupe.px, reduit ? 1 : amorti(0.2, dt)) : loupe.px;
     if (loupe.force > 0.01) loupe.vue = true; else if (loupe.cible === 0) loupe.vue = false;
 
     // Intro : la flèche se dessine de gauche à droite
@@ -629,6 +631,8 @@
     const actifsHaut = placer(haut, -1, geo.mobile ? NIV_HAUT_M : NIV_HAUT, geo.mobile ? 40 : 46, k, revealCourant, dt);
     const actifsBas = placer(bas, 1, NIV_BAS, 36, k, revealCourant, dt);
     dessiner(revealCourant, actifsHaut, actifsBas, maintenant);
+
+    majApercu();
 
     // Loupe (cercle de verre)
     loupeEl.style.opacity = loupe.force.toFixed(3);
@@ -646,6 +650,79 @@
     requestAnimationFrame(image);
   }
   let revealCourant = -1e9;
+
+  /* ---------- Aperçu sous la loupe ---------- */
+  const apercu = $('#apercu');
+  let vise = null;        // moment visé par la loupe
+  let apercuEvt = null;   // moment affiché dans l'aperçu
+  let apercuA = 0;        // opacité animée
+
+  function chercherVise() {
+    if (loupe.force < 0.35 || sel || glisseEnCours) return null;
+    let best = null, dist = geo.Rc * 0.85;
+    for (const e of ponctuels) {
+      if (!CALS[e.calque].on || e.v < 0.5) continue;
+      const d = Math.abs(e.xs - loupe.x);
+      if (d < dist) { dist = d; best = e; }
+    }
+    if (dist > 40) {
+      for (const p of periodes) {
+        if (p.v < 0.5 || !CALS[p.calque].on) continue;
+        const xa = X(p.t), xb = X(p.t1);
+        if (loupe.x >= xa && loupe.x <= xb && dist > 45) { dist = 45; best = p; }
+      }
+    }
+    return best;
+  }
+
+  function remplirApercu(e) {
+    const coul = CALS[e.calque].couleur;
+    apercu.style.setProperty('--c', coul);
+    const tete = el('div', 'apercu-tete');
+    const txt = el('div');
+    let date = texteDate(e.d);
+    if (e.f) date = `${date} → ${texteDate(e.f)}`;
+    txt.append(el('strong', null, e.titre), el('span', 'apercu-date', date.charAt(0).toUpperCase() + date.slice(1)));
+    tete.append(el('span', 'apercu-icone', e.icone), txt);
+    const morceaux = [tete];
+    const infos = [];
+    const age = phraseAge(e);
+    if (age) infos.push(age);
+    if (e.f) infos.push(duree(e.t, e.t1));
+    const pied = el('p', 'apercu-age', infos.join(' · '));
+    pied.appendChild(el('span', 'apercu-action', tactile ? 'Toucher ›' : 'Cliquer ›'));
+    morceaux.push(pied);
+    if (e.description) {
+      const d = String(e.description).replace(/\s+/g, ' ').trim();
+      morceaux.splice(1, 0, el('p', 'apercu-texte', d));
+    }
+    if (e.photos.length) {
+      const img = document.createElement('img');
+      img.src = e.photos[0];
+      img.alt = '';
+      img.onerror = () => img.remove();
+      morceaux.push(img);
+    }
+    apercu.replaceChildren(...morceaux);
+    apercu.classList.remove('neuf');
+    void apercu.offsetWidth;
+    apercu.classList.add('neuf');
+  }
+
+  function majApercu() {
+    vise = chercherVise();
+    if (vise) bulle.hidden = true; // l'aperçu remplace la bulle
+    if (vise && vise !== apercuEvt) { apercuEvt = vise; remplirApercu(vise); }
+    apercuA = sel ? 0 : lerp(apercuA, vise ? 1 : 0, reduit ? 1 : 0.2);
+    if (apercuA < 0.01) { if (!apercu.hidden) apercu.hidden = true; apercuEvt = vise ? apercuEvt : null; return; }
+    apercu.hidden = false;
+    const w = apercu.offsetWidth, h = apercu.offsetHeight;
+    const x = clamp(loupe.x - w / 2, 12, geo.W - w - 12);
+    let y = geo.Y - geo.Rc - h - 18;                       // au-dessus de la loupe
+    if (y < 12) y = Math.min(geo.Y + geo.Rc + 26, geo.H - h - 12); // sinon en dessous
+    apercu.style.opacity = apercuA.toFixed(3);
+    apercu.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + (1 - apercuA) * 10).toFixed(1)}px, 0)`;
+  }
 
   /* ---------- Sélection & panneau ---------- */
   const detail = $('#detail');
@@ -837,7 +914,7 @@
     const p = periodeA(x, y);
     survolP = p;
     scene.classList.toggle('main', !!p);
-    if (!p) { bulle.hidden = true; return; }
+    if (!p || loupe.cible > 0) { bulle.hidden = true; return; }
     bulle.replaceChildren(el('strong', null, `${p.icone !== '✦' ? p.icone + ' ' : ''}${p.titre}`), el('em', null, `${texteDate(p.d, true)} → ${texteDate(p.f, true)}`));
     bulle.hidden = false;
     const w = bulle.offsetWidth;
@@ -914,7 +991,7 @@
       if (glisse < 8 && e.type === 'pointerup') {
         const surMarqueur = e.target instanceof Element && e.target.closest('.marqueur');
         if (!surMarqueur) {
-          const p = periodeA(e.clientX, e.clientY);
+          const p = periodeA(e.clientX, e.clientY) || (vise && e.pointerType === 'mouse' ? vise : null);
           if (p) selectionner(p);
           else if (sel) fermer();
         }
