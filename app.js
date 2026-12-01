@@ -760,17 +760,20 @@
 
   function chercherVise() {
     if (loupe.force < 0.35 || sel || (glisseEnCours && glisse > 6) || pince) return vise && glisseEnCours && glisse <= 6 ? vise : null;
+    // 1) Les moments précis (un jour, un mois…) ont la priorité.
     let best = null, dist = geo.Rc * 0.8;
     for (const e of ponctuels) {
-      if (!CALS[e.calque].on || e.v < 0.5) continue;
+      if (e.t1 != null || !CALS[e.calque].on || e.v < 0.5) continue;
       // Un peu d'« aimant » sur le moment déjà affiché, pour éviter que ça clignote.
-      const d = Math.abs(e.xs - loupe.x) - (e === vise ? 18 : 0);
+      const d = Math.abs(e.xs - loupe.x) - (e === vise ? 12 : 0);
       if (d < dist) { dist = d; best = e; }
     }
-    if (dist > 40) {
+    // 2) Sinon, la période survolée (la plus courte si plusieurs se chevauchent).
+    if (!best || dist > 45) {
+      let duree = Infinity;
       for (const p of periodes) {
         if (p.v < 0.5 || !CALS[p.calque].on) continue;
-        if (loupe.x >= X(p.t) && loupe.x <= X(p.t1) && dist > 45) { dist = 45; best = p; }
+        if (loupe.x >= X(p.t) && loupe.x <= X(p.t1) && p.t1 - p.t < duree) { duree = p.t1 - p.t; best = p; }
       }
     }
     return best;
