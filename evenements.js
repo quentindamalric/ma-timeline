@@ -87,9 +87,9 @@ const EVENEMENTS = [
   { date: "2005-01", titre: "Début de l'histoire avec Aurélie", icone: "❤️", calque: "perso",
     description: "Quentin a 16 ans quand son histoire avec Aurélie commence." },
   { date: "2017-07-01", fin: "2017-09-30", titre: "Grand voyage en Amérique latine", icone: "🌎", calque: "voyages",
-    lieu: "Amérique latine",
-    pays: [], // ⚠️ à compléter avec les pays visités, dans l'ordre, ex. ["Mexique", "Pérou", "Bolivie"]
-    description: "Trois mois d'aventure en Amérique latine, de début juillet à fin septembre 2017." },
+    lieu: "Colombie, Pérou et Bolivie",
+    pays: ["Colombie", "Pérou", "Bolivie"],
+    description: "Trois mois d'aventure en Amérique latine, de début juillet à fin septembre 2017 : la Colombie, le Pérou puis la Bolivie." },
   { date: "2019-07-20", titre: "Mariage avec Aurélie", icone: "💍", calque: "perso",
     description: "Quentin et Aurélie se disent oui." },
   { date: "2020-03", titre: "Voyage de noces", icone: "🏝️", calque: "voyages",
