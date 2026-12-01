@@ -41,6 +41,20 @@ Copie-colle un bloc comme celui-ci dans la liste `EVENEMENTS` :
 
 Si tu fais une faute de frappe, le site affiche un message rouge qui indique la ligne à corriger.
 
+### Les voyages sur le globe 🌍
+
+Pour qu'un voyage apparaisse sur le globe (en bas à gauche, et dans sa fiche), ajoute la liste des pays visités, dans l'ordre :
+
+```js
+pays: ["Pérou", "Bolivie", "Chili"],
+```
+
+Les noms de pays s'écrivent en français. Le globe colorie les pays et trace l'itinéraire depuis la maison (`maison: "France"` dans `PERSONNE`).
+
+### Les époques de la vie 🎨
+
+La liste `EPOQUES`, en haut de `evenements.js`, définit les grandes périodes de la vie : leur nom, l'âge où elles se terminent et leurs 3 couleurs. Quand on explore la fresque, le ciel prend les couleurs de l'époque survolée et son nom apparaît en grand, en filigrane.
+
 ### Ajouter une photo
 
 1. Ouvre le dossier [`photos`](photos) sur GitHub.
@@ -74,6 +88,8 @@ Ce projet contient des instructions pour les assistants IA ([`CLAUDE.md`](CLAUDE
 | `index.html` | La structure de la page |
 | `style.css` | Les couleurs, polices et l'apparence |
 | `app.js` | Le moteur : dessin de la flèche, loupe, zoom, animations |
+| `carte.js` | Le globe des voyages |
+| `lib/` | Bibliothèques de cartographie et fond de carte du monde (ne pas modifier) |
 | `photos/` | Les images |
 
 C'est un site 100 % statique (HTML, CSS, JavaScript), sans installation ni compilation. Il est hébergé gratuitement par **GitHub Pages**.

@@ -1,0 +1,4 @@
+Bibliothèques incluses (ne pas modifier) :
+- d3-array 3.2.4, d3-geo 3.1.1 — © Mike Bostock, licence ISC — https://d3js.org
+- topojson-client 3.1.0 — © Mike Bostock, licence ISC — https://github.com/topojson/topojson-client
+- monde.js — fond de carte world-atlas 2.0.2 (countries-110m), licence ISC, données Natural Earth (domaine public)

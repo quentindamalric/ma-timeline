@@ -106,6 +106,7 @@
       photos: [].concat(e.photo || [], e.photos || []),
       lien: e.lien || null,
       lieu: e.lieu || '',
+      pays: e.pays || null,
       v: 0, vv: 0, y: null, xs: 0, xu: 0, m: 1, niv: 0, el: null, lane: 0, laneCible: 0,
     });
   });
@@ -115,6 +116,17 @@
   // Les événements « du monde » d'avant la naissance sont masqués.
   for (let i = evts.length - 1; i >= 0; i--) if (evts[i].bas && evts[i].t < tNaiss) evts.splice(i, 1);
   evts.sort((a, b) => a.t - b.t);
+
+  /* ---------- Voyages (carte) ---------- */
+  const carteOk = !!(window.CarteVoyages && window.CarteVoyages.disponible());
+  const maison = carteOk && PERS.maison ? window.CarteVoyages.paysDe(PERS.maison)[0] || null : null;
+  const voyages = [];
+  if (carteOk) {
+    for (const e of evts) {
+      const pays = window.CarteVoyages.paysDe(e.pays, e.lieu).filter((f) => f !== maison || e.pays);
+      if (pays.length) { e.voyage = { evt: e, pays }; voyages.push(e.voyage); }
+    }
+  }
 
   const tMax = Math.max(auj, ...evts.map((e) => e.t1 || e.t));
   const etendue = Math.max(365, tMax - tNaiss);
@@ -732,6 +744,8 @@
     dessiner(revealCourant, actifsHaut, actifsBas, maintenant);
 
     majContenuLoupe();
+    majGlobe();
+    majEpoque(dt);
 
     // Loupe (cercle de verre)
     loupeEl.style.opacity = loupe.force.toFixed(3);
@@ -902,6 +916,17 @@
     if (e.lieu) infos.appendChild(el('span', null, `📍 ${e.lieu}`));
     if (infos.children.length) corps.appendChild(infos);
 
+    if (e.voyage) {
+      const bloc = el('div', 'modale-carte-voyage');
+      const cv = document.createElement('canvas');
+      cv.className = 'modale-globe';
+      cv.setAttribute('aria-label', 'Carte du voyage');
+      const noms = e.voyage.pays.map(window.CarteVoyages.nomFr);
+      const trajet = el('p', 'modale-trajet', (maison ? `🏠 ${window.CarteVoyages.nomFr(maison)} → ` : '') + noms.join(' → '));
+      bloc.append(cv, trajet);
+      corps.appendChild(bloc);
+    }
+
     if (e.description) {
       const tx = el('div', 'detail-texte');
       for (const par of String(e.description).split(/\n\s*\n/)) tx.appendChild(el('p', null, par.trim()));
@@ -932,7 +957,14 @@
     }
     morceaux.push(corps);
 
+    if (globeModale) { globeModale.detruire(); globeModale = null; }
     contenu.replaceChildren(...morceaux);
+    const cv = contenu.querySelector('.modale-globe');
+    if (cv) {
+      globeModale = new window.CarteVoyages.Globe(cv, { zoom: true, maison, couleur: CALS[e.calque].couleur });
+      globeModale.setVoyages([e.voyage]);
+      globeModale.choisir(e.voyage);
+    }
     contenu.scrollTop = 0;
     contenu.classList.remove('neuf');
     void contenu.offsetWidth;
@@ -966,6 +998,7 @@
   }
 
   function fermer() {
+    if (globeModale) { setTimeout(() => { if (!sel && globeModale) { globeModale.detruire(); globeModale = null; } }, 500); }
     if (!sel) return;
     sel = null;
     majCibles();
@@ -1172,6 +1205,88 @@
   });
 
   window.addEventListener('resize', () => { mesurer(); limiterCentre(); });
+
+  /* ---------- Petit globe des voyages ---------- */
+  let globeModale = null;
+  const globeEl = $('#globe');
+  const globeLegende = $('#globe-legende');
+  let globe = null, globeFocus = undefined;
+  if (voyages.length) {
+    globeEl.hidden = false;
+    const coul = CALS[voyages[0].evt.calque].couleur;
+    globe = new window.CarteVoyages.Globe($('#globe-canvas'), { maison, couleur: coul, onChoisir: (ev) => selectionner(ev) });
+    globe.setVoyages(voyages);
+    window.addEventListener('resize', () => globe.mesurer());
+  }
+  const nbPays = new Set(voyages.flatMap((v) => v.pays)).size;
+  function majGlobe() {
+    if (!globe) return;
+    const f = (sel && sel.voyage) || (vise && vise.voyage) || null;
+    const visible = voyages.some((v) => CALS[v.evt.calque].on);
+    globeEl.classList.toggle('masque', !visible || intro < 1);
+    if (f === globeFocus) return;
+    globeFocus = f;
+    globe.choisir(f);
+    globeEl.classList.toggle('focus', !!f);
+    globeLegende.textContent = f
+      ? `${f.evt.icone !== '✦' ? f.evt.icone + ' ' : ''}${f.evt.titre}`
+      : `🌍 ${nbPays} pays visité${nbPays > 1 ? 's' : ''}`;
+  }
+
+  /* ---------- Ambiance des époques ---------- */
+  let EPOQ = [];
+  try { EPOQ = Array.isArray(EPOQUES) ? EPOQUES : []; } catch (err) { /* facultatif */ }
+  const ciel = $('.ciel');
+  const aurores = $('#aurores');
+  const nomEpoqueEl = $('#epoque-nom');
+  const couchesEpoque = EPOQ.map((ep, i) => {
+    const [c1, c2, c3] = [].concat(ep.couleurs || []).concat(['#5b4bff', '#ff4f86', '#12c4a8']).slice(0, 3);
+    const d = el('div', 'epoque');
+    d.style.background = [
+      `radial-gradient(70vmax 55vmax at 6% -4%, ${couleurA(c1, 0.5)}, transparent 70%)`,
+      `radial-gradient(60vmax 50vmax at 96% 4%, ${couleurA(c2, 0.38)}, transparent 70%)`,
+      `radial-gradient(85vmax 55vmax at 45% 112%, ${couleurA(c3, 0.34)}, transparent 70%)`,
+    ].join(',');
+    ciel.insertBefore(d, nomEpoqueEl);
+    return { ep, d, a: 0, ecrit: 0, debut: i ? +EPOQ[i - 1].jusqua : -100, fin: i === EPOQ.length - 1 ? 1000 : +ep.jusqua };
+  });
+  let nomEpoque = '', minuterieNom = null, forceEpoque = 0;
+
+  function majEpoque(dt) {
+    if (!couchesEpoque.length) return;
+    let t;
+    if (sel) t = sel.t1 != null ? (sel.t + sel.t1) / 2 : sel.t;
+    else if (loupe.force > 0.3) t = vue.centre + (loupe.x - geo.cx) / vue.echelle;
+    else t = vue.centre;
+    const age = (Math.min(t, auj) - tNaiss) / 365.25;
+    // L'ambiance s'installe quand on explore (loupe, zoom, fiche) ; vue d'ensemble = ciel neutre.
+    const force = sel ? 1 : Math.max(doux(0.3, 0.8, loupe.force), doux(1.8, 3.2, vue.echelle / echelleTout()));
+    const k = reduit ? 1 : amorti(0.035, dt);
+    forceEpoque = lerp(forceEpoque, force, k);
+    let somme = 0;
+    const poids = couchesEpoque.map((c) => {
+      const v = doux(c.debut - 0.8, c.debut + 0.8, age) * (1 - doux(c.fin - 0.8, c.fin + 0.8, age));
+      somme += v;
+      return v;
+    });
+    let meilleur = null, max = 0;
+    couchesEpoque.forEach((c, i) => {
+      c.a = lerp(c.a, somme ? (poids[i] / somme) * force : 0, k);
+      if (Math.abs(c.a - c.ecrit) > 0.004) { c.d.style.opacity = c.a.toFixed(3); c.ecrit = c.a; }
+      if (poids[i] > max) { max = poids[i]; meilleur = c; }
+    });
+    if (aurores) aurores.style.opacity = (1 - 0.65 * forceEpoque).toFixed(3);
+    const nom = force > 0.5 && meilleur ? meilleur.ep.nom || '' : '';
+    if (nom !== nomEpoque) {
+      nomEpoque = nom;
+      nomEpoqueEl.classList.add('change');
+      clearTimeout(minuterieNom);
+      minuterieNom = setTimeout(() => {
+        nomEpoqueEl.textContent = nomEpoque;
+        nomEpoqueEl.classList.toggle('change', !nomEpoque);
+      }, 380);
+    }
+  }
 
   /* ---------- Démarrage ---------- */
   calculerCouloirs();

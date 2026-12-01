@@ -24,6 +24,9 @@
         photo       ex. "photos/bac.jpg" (dépose l'image dans le dossier photos)
         photos      plusieurs : ["photos/a.jpg", "photos/b.jpg"]
         lieu        où ça s'est passé, ex. "Lyon" (facultatif)
+        pays        pour un voyage : la liste des pays dans l'ordre, ex. ["Pérou", "Bolivie"]
+                    → ils s'allument sur le globe et l'itinéraire se dessine.
+                    (Si « pays » est absent, les pays écrits dans « lieu » sont reconnus.)
         lien        une adresse web à ouvrir (facultatif)
 
    🖼️ Photos : la première photo s'affiche en grand dans la fiche du moment
@@ -35,7 +38,20 @@ const PERSONNE = {
   naissance: "1988-12-08",
   titre: "Ma timeline",
   sousTitre: "De ma naissance à aujourd'hui, les moments qui comptent.",
+  maison: "France", // point de départ des voyages sur le globe
 };
+
+/* Les époques de la vie : quand on explore la fresque, le ciel prend leurs
+   couleurs et leur nom apparaît en grand en arrière-plan.
+   « jusqua » = l'âge (en années) où l'époque se termine.
+   On peut les renommer, changer les âges ou les couleurs (3 par époque). */
+const EPOQUES = [
+  { nom: "La petite enfance",      jusqua: 5,  couleurs: ["#ffb38a", "#ff8fb1", "#ffd98a"] },
+  { nom: "L'enfance",              jusqua: 11, couleurs: ["#5ecbff", "#7c8cff", "#5ef0c0"] },
+  { nom: "L'adolescence",          jusqua: 18, couleurs: ["#b45cff", "#ff4fa0", "#4b3dff"] },
+  { nom: "Les années d'aventure",  jusqua: 30, couleurs: ["#2b7bff", "#12c4a8", "#6b3dff"] },
+  { nom: "La vie de famille",      jusqua: 200, couleurs: ["#ff9a5c", "#ff5d7a", "#ffcf7a"] },
+];
 
 /* Les calques : chaque catégorie a son nom et sa couleur.
    On peut en ajouter, en retirer ou les renommer librement.
@@ -72,11 +88,13 @@ const EVENEMENTS = [
     description: "Quentin a 16 ans quand son histoire avec Aurélie commence." },
   { date: "2017-07-01", fin: "2017-09-30", titre: "Grand voyage en Amérique latine", icone: "🌎", calque: "voyages",
     lieu: "Amérique latine",
+    pays: [], // ⚠️ à compléter avec les pays visités, dans l'ordre, ex. ["Mexique", "Pérou", "Bolivie"]
     description: "Trois mois d'aventure en Amérique latine, de début juillet à fin septembre 2017." },
   { date: "2019-07-20", titre: "Mariage avec Aurélie", icone: "💍", calque: "perso",
     description: "Quentin et Aurélie se disent oui." },
   { date: "2020-03", titre: "Voyage de noces", icone: "🏝️", calque: "voyages",
     lieu: "Nouvelle-Zélande, puis Fidji",
+    pays: ["Nouvelle-Zélande", "Fidji"],
     description: "Le voyage de noces de Quentin et Aurélie : la Nouvelle-Zélande, puis les îles Fidji." },
   { date: "2020-12-05", titre: "Naissance d'Auguste", icone: "👶", calque: "perso",
     description: "Bienvenue à Auguste, le premier enfant de Quentin et Aurélie." },

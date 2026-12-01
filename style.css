@@ -61,6 +61,36 @@ button { font: inherit; color: inherit; }
 .a2 { background: #ff4f86; top: -36vmax; right: -24vmax; opacity: .18; animation-duration: 38s; }
 .a3 { background: #12c4a8; bottom: -44vmax; left: 24vw; opacity: .14; animation-duration: 46s; }
 
+.aurores { position: absolute; inset: 0; will-change: opacity; }
+
+/* ---------- Ambiance des époques ---------- */
+.epoque {
+  position: absolute;
+  inset: -10%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+  animation: respire 26s ease-in-out infinite alternate;
+}
+@keyframes respire { to { transform: translate3d(3%, 2%, 0) scale(1.06); } }
+.epoque-nom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17vh;
+  margin: 0;
+  text-align: center;
+  font-family: var(--titres);
+  font-weight: 600;
+  font-size: clamp(44px, 8.5vw, 132px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.07);
+  white-space: nowrap;
+  transition: opacity .38s ease, transform .7s cubic-bezier(.2,.8,.2,1), filter .38s;
+}
+.epoque-nom.change { opacity: 0; transform: translateY(14px); filter: blur(8px); }
+
 @keyframes flotte { to { transform: translate3d(9vmax, 7vmax, 0) scale(1.15); } }
 @keyframes derive { to { transform: translate3d(380px, 260px, 0); } }
 
@@ -375,6 +405,56 @@ button { font: inherit; color: inherit; }
 .astuce { margin: 0; font-size: 12.5px; color: var(--doux); text-align: center; padding: 0 16px; transition: opacity 1s; }
 body.interagi .astuce { opacity: 0; }
 
+/* ---------- Petit globe des voyages ---------- */
+.globe {
+  position: fixed;
+  left: 22px;
+  bottom: 18px;
+  z-index: 4;
+  width: 190px;
+  text-align: center;
+  transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.globe.masque { opacity: 0; transform: translateY(16px) scale(.95); pointer-events: none; }
+.globe canvas { display: block; width: 190px; height: 190px; cursor: grab; touch-action: none; }
+.globe-legende {
+  display: inline-block;
+  margin: 2px 0 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 500;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color .3s, color .3s;
+}
+.globe.focus .globe-legende { border-color: rgba(79, 220, 192, .5); color: #fff; }
+body.selection .globe { opacity: 0; pointer-events: none; }
+
+/* Carte dans la fiche d'un voyage */
+.modale-carte-voyage {
+  margin: 4px 0 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, rgba(60, 80, 170, .25), rgba(10, 12, 30, .6));
+  border: 1px solid var(--bord);
+}
+.modale-globe { display: block; width: 100%; height: 300px; cursor: grab; touch-action: none; }
+.modale-trajet {
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--bord);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(238,240,255,.85);
+}
+
 /* ---------- Bulle (survol d'une période) ---------- */
 .bulle {
   position: fixed;
@@ -665,6 +745,9 @@ body.interagi .astuce { opacity: 0; }
   .modale-corps { padding: 18px 20px 20px; }
   .modale-galerie { padding: 12px 20px 0; }
   .detail-texte p { font-size: 15px; }
+  .globe { display: none; }
+  .epoque-nom { top: 15vh; font-size: 12vw; }
+  .modale-globe { height: 240px; }
   body.selection .entete,
   body.selection .calques,
   body.selection .bas-de-page { opacity: 0; pointer-events: none; }

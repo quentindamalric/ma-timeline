@@ -14,7 +14,8 @@
 </head>
 <body>
   <div class="ciel" aria-hidden="true">
-    <div class="aurore a1"></div><div class="aurore a2"></div><div class="aurore a3"></div>
+    <div class="aurores" id="aurores"><div class="aurore a1"></div><div class="aurore a2"></div><div class="aurore a3"></div></div>
+    <p class="epoque-nom change" id="epoque-nom"></p>
   </div>
 
   <main class="scene" id="scene" aria-label="Fresque chronologique">
@@ -44,6 +45,11 @@
     <p class="astuce" id="astuce"></p>
   </div>
 
+  <aside class="globe masque" id="globe" hidden aria-label="Carte des voyages">
+    <canvas id="globe-canvas"></canvas>
+    <p class="globe-legende" id="globe-legende"></p>
+  </aside>
+
   <div class="bulle" id="bulle" hidden></div>
 
 <div class="modale" id="detail" aria-hidden="true">
@@ -70,6 +76,11 @@
         ') : vérifie les virgules, les guillemets et les accolades autour de cette ligne.';
     });
   </script>
+  <script src="lib/d3-array.min.js"></script>
+  <script src="lib/d3-geo.min.js"></script>
+  <script src="lib/topojson-client.min.js"></script>
+  <script src="lib/monde.js"></script>
+  <script src="carte.js"></script>
   <script src="evenements.js"></script>
   <script src="app.js"></script>
 </body>
