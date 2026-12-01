@@ -158,7 +158,7 @@
   $('#titre').textContent = titre;
   $('#sous-titre').textContent = PERS.sousTitre || '';
   $('#astuce').textContent = tactile
-    ? 'Glisse pour te déplacer · pince pour zoomer · touche un moment'
+    ? 'Glisse le doigt sur la frise pour la loupe · pince pour zoomer · touche un moment'
     : 'Survole la fresque pour la loupe · molette pour zoomer · glisse pour te déplacer · clique sur un moment';
 
   /* ---------- Géométrie ---------- */
@@ -784,23 +784,32 @@
 
   function chercherVise() {
     if (loupe.force < 0.35 || sel || (glisseEnCours && glisse > 6) || pince) return vise && glisseEnCours && glisse <= 6 ? vise : null;
-    // 1) Les moments précis (un jour, un mois…) ont la priorité.
-    let best = null, dist = geo.Rc * 0.8;
+    const portee = geo.Rc * 0.8;
+    // 1) Un moment précis (un jour, un mois…) tout proche a la priorité.
+    let point = null, dPoint = Infinity;
     for (const e of ponctuels) {
       if (e.t1 != null || !CALS[e.calque].on || e.v < 0.5) continue;
       // Un peu d'« aimant » sur le moment déjà affiché, pour éviter que ça clignote.
       const d = Math.abs(e.xs - loupe.x) - (e === vise ? 12 : 0);
-      if (d < dist) { dist = d; best = e; }
+      if (d < dPoint) { dPoint = d; point = e; }
     }
+    if (point && dPoint <= (geo.mobile ? 20 : 45)) return point;
     // 2) Sinon, la période survolée (la plus courte si plusieurs se chevauchent).
-    if (!best || dist > 45) {
-      let duree = Infinity;
-      for (const p of periodes) {
-        if (p.v < 0.5 || !CALS[p.calque].on) continue;
-        if (loupe.x >= X(p.t) && loupe.x <= X(p.t1) && p.t1 - p.t < duree) { duree = p.t1 - p.t; best = p; }
+    let periode = null, duree = Infinity, dPeriode = Infinity, proche = null;
+    for (const p of periodes) {
+      if (p.v < 0.5 || !CALS[p.calque].on) continue;
+      const xa = X(p.t), xb = X(p.t1);
+      if (loupe.x >= xa && loupe.x <= xb) {
+        if (p.t1 - p.t < duree) { duree = p.t1 - p.t; periode = p; }
+      } else {
+        const d = Math.min(Math.abs(loupe.x - xa), Math.abs(loupe.x - xb));
+        if (d < dPeriode) { dPeriode = d; proche = p; }
       }
     }
-    return best;
+    if (periode) return periode;
+    // 3) Entre deux choses : ce qui est réellement le plus proche, période ou moment.
+    if (proche && dPeriode < dPoint && dPeriode <= portee) return proche;
+    return point && dPoint <= portee ? point : null;
   }
 
   function remplirLoupe(e) {
@@ -1087,6 +1096,9 @@
   const pointeurs = new Map();
   let glisseEnCours = null;
   let pince = null;
+  // Au doigt : glisser sur la frise promène la loupe ; en levant le doigt, elle reste ouverte pour lire.
+  let balayage = null;
+  let loupeCollee = false;
   // On entre dans la loupe près de la flèche ; on en sort dès qu'on s'éloigne un peu.
   const dansZone = (y) => {
     if (sel) return false;
@@ -1120,6 +1132,28 @@
   scene.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerType !== 'mouse' && pointeurs.size === 1) {
+      const surMarqueur = e.target instanceof Element && e.target.closest('.marqueur');
+      const dy = Math.abs(e.clientY - geo.Y);
+      const dansLoupe = loupeCollee && Math.abs(e.clientX - loupe.x) < geo.Rc && dy < geo.Rc;
+      if (!sel && !surMarqueur && (dansLoupe || dy < geo.Rc * 0.6)) {
+        balayage = { id: e.pointerId, dernierX: e.clientX, bouge: 0, ouvrir: dansLoupe ? vise : null };
+        glisseEnCours = null;
+        glisse = 0;
+        vitesse = 0;
+        if (!balayage.ouvrir) {
+          loupe.px = e.clientX;
+          if (!loupe.vue) loupe.x = loupe.px;
+          loupe.cible = 1;
+        }
+        loupeCollee = false;
+        document.body.classList.add('interagi');
+        return;
+      }
+      // Toucher ailleurs referme la loupe
+      loupeCollee = false;
+      loupe.cible = 0;
+    }
     if (pointeurs.size === 1) {
       glisseEnCours = { x: e.clientX, dernierX: e.clientX, dernierT: performance.now(), v: 0 };
       glisse = 0;
@@ -1132,12 +1166,10 @@
       const [a, b] = [...pointeurs.values()];
       pince = { d: Math.hypot(a.x - b.x, a.y - b.y) };
       glisseEnCours = null;
+      balayage = null;
+      loupeCollee = false;
+      loupe.cible = 0;
       glisse = 99;
-    }
-    if (e.pointerType !== 'mouse') {
-      loupe.px = e.clientX;
-      if (!loupe.vue) loupe.x = loupe.px;
-      loupe.cible = dansZone(e.clientY, e.clientX) && pointeurs.size === 1 ? 1 : 0;
     }
   });
 
@@ -1149,6 +1181,13 @@
       if (pince.d > 0) zoomer((a.x + b.x) / 2, d / pince.d, true);
       pince.d = d;
       loupe.cible = 0;
+      return;
+    }
+    if (balayage && e.pointerId === balayage.id) {
+      balayage.bouge += Math.abs(e.clientX - balayage.dernierX);
+      balayage.dernierX = e.clientX;
+      if (balayage.bouge > 10) balayage.ouvrir = null; // finalement, on promène la loupe
+      if (!balayage.ouvrir) { loupe.px = e.clientX; loupe.cible = 1; }
       return;
     }
     if (glisseEnCours && pointeurs.has(e.pointerId)) {
@@ -1170,7 +1209,7 @@
       }
       glisseEnCours.dernierX = e.clientX;
     }
-    if (e.pointerType === 'mouse' || pointeurs.has(e.pointerId)) {
+    if (e.pointerType === 'mouse') {
       loupe.px = e.clientX;
       if (!loupe.vue) loupe.x = loupe.px;
       const surPanneau = e.target instanceof Element && e.target.closest('.detail, .commandes, .calques');
@@ -1183,6 +1222,13 @@
     if (!pointeurs.has(e.pointerId)) return;
     pointeurs.delete(e.pointerId);
     if (pointeurs.size < 2) pince = null;
+    if (balayage && e.pointerId === balayage.id) {
+      const b = balayage;
+      balayage = null;
+      if (b.ouvrir && e.type === 'pointerup') { loupe.cible = 0; selectionner(b.ouvrir); }
+      else { loupeCollee = true; loupe.cible = 1; } // la loupe reste ouverte pour lire
+      return;
+    }
     if (glisseEnCours && pointeurs.size === 0) {
       if (glisse < 8 && e.type === 'pointerup') {
         const surMarqueur = e.target instanceof Element && e.target.closest('.marqueur');
@@ -1197,11 +1243,11 @@
       glisseEnCours = null;
     }
     if (pointeurs.size === 0) scene.classList.remove('saisi');
-    if (e.pointerType !== 'mouse') loupe.cible = 0;
+    if (e.pointerType !== 'mouse' && !loupeCollee) loupe.cible = 0;
   }
   window.addEventListener('pointerup', relacher);
   window.addEventListener('pointercancel', relacher);
-  document.documentElement.addEventListener('pointerleave', () => { loupe.cible = 0; bulle.hidden = true; });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; loupe.cible = 0; bulle.hidden = true; });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') fermer();
