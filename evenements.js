@@ -82,6 +82,24 @@ const EVENEMENTS = [
     description: "De la seconde à la terminale." },
   { date: "2006-07", titre: "Bac en poche", icone: "🎓", calque: "etudes",
     description: "Le baccalauréat est en poche !" },
+  { date: "2006-09", fin: "2007-11", titre: "Médecine", icone: "🩺", calque: "etudes",
+    description: "Après le bac, un peu plus d'un an d'études de médecine, jusqu'en novembre 2007." },
+  { date: "2008-09", fin: "2011-06", titre: "Fac de biologie", icone: "🧬", calque: "etudes",
+    description: "Trois années à la fac de biologie." },
+  { date: "2011-09", fin: "2012-06", titre: "École d'horticulture", icone: "🌱", calque: "etudes",
+    lieu: "Antibes",
+    description: "Une année en école d'horticulture à Antibes." },
+  { date: "2012-09", fin: "2013-04", titre: "Concours de l'ENSP", icone: "🏛️", calque: "etudes",
+    lieu: "Versailles",
+    description: "Le concours de l'ENSP à Versailles, de septembre 2012 à avril 2013." },
+
+  // Travail
+  { date: "2013", fin: "2022", titre: "Jardinier à son compte", icone: "🌳", calque: "pro",
+    description: "Quentin se lance comme jardinier indépendant." }, // ⚠️ dates approximatives, à préciser
+  { date: "2022", fin: "2025-10", titre: "Au Talus", icone: "🌿", calque: "pro",
+    description: "Quentin rejoint le Talus, où il travaille jusqu'en octobre 2025." }, // ⚠️ mois de début à préciser
+  { date: "2025-10", fin: "aujourd'hui", titre: "Affiches graphiques et skate", icone: "🎨", calque: "pro",
+    description: "Depuis octobre 2025, Quentin crée des affiches graphiques… et fait du skate 🛹." },
 
   // Aurélie & la famille
   { date: "2005-01", titre: "Début de l'histoire avec Aurélie", icone: "❤️", calque: "perso",

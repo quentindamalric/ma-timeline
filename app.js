@@ -135,7 +135,18 @@
 
   // Les moments ponctuels, plus les périodes qui ont une icône (affichée au milieu de la période)
   const ponctuels = evts.filter((e) => e.t1 == null || e.icone !== '✦');
-  for (const e of ponctuels) e.tm = e.t1 != null ? (e.t + e.t1) / 2 : e.t;
+  // L'icône d'une période se place là où elle gêne le moins : le plus loin possible des moments précis.
+  const datesPrecises = evts.filter((e) => e.t1 == null).map((e) => e.t);
+  for (const e of ponctuels) {
+    if (e.t1 == null) { e.tm = e.t; continue; }
+    let meilleur = (e.t + e.t1) / 2, ecartMax = -1;
+    for (let i = 0; i <= 12; i++) {
+      const tc = e.t + (e.t1 - e.t) * (0.2 + 0.6 * (i / 12));
+      const ecart = Math.min(...datesPrecises.map((d) => Math.abs(d - tc)), 1e9) - Math.abs(i - 6) * 3; // léger biais vers le milieu
+      if (ecart > ecartMax) { ecartMax = ecart; meilleur = tc; }
+    }
+    e.tm = meilleur;
+  }
   ponctuels.sort((a, b) => a.tm - b.tm);
   const periodes = evts.filter((e) => e.t1 != null);
   const haut = ponctuels.filter((e) => !e.bas);
