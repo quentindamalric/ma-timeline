@@ -185,7 +185,7 @@
     geo.dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(geo.W * geo.dpr);
     canvas.height = Math.round(geo.H * geo.dpr);
-    geo.Rc = clamp(Math.min(geo.W * 0.16, geo.H * 0.25), 120, 215);
+    geo.Rc = geo.mobile ? clamp(geo.W * 0.42, 130, 175) : clamp(Math.min(geo.W * 0.16, geo.H * 0.25), 120, 215);
     majCibles();
     if (!geo.cx) { geo.cx = geo.cxCible; geo.Y = geo.Ycible; }
     if (toutVu) voirTout(false);
@@ -214,10 +214,11 @@
   let nCouloirs = 1, nCouloirsAnim = 1;
   const H0 = () => clamp(10 + nCouloirsAnim * 7, 18, 46);
   function hBande(xs) {
-    const u = Math.abs(xs - loupe.x) / (geo.Rc * 1.25);
-    const b = u < 1 ? Math.pow(0.5 + 0.5 * Math.cos(Math.PI * u), 1.4) : 0;
+    const u = Math.abs(xs - loupe.x) / (geo.Rc * 1.2);
+    const b = u < 1 ? 1 - doux(0.38, 1, u) : 0;   // dessus plat, bords arrondis
     const h0 = H0();
-    return h0 + (geo.Rc * 0.5 - h0) * b * loupe.force;
+    const gonfle = loupe.force * (0.12 + 0.88 * contenuA); // presque plate s'il n'y a rien à montrer
+    return h0 + (geo.Rc * (geo.mobile ? 1.05 : 1.12) - h0) * b * gonfle;
   }
   const PAD = 0.15;
   const hCouloir = (h) => (h * (1 - 2 * PAD)) / Math.max(1, nCouloirsAnim);
@@ -497,6 +498,56 @@
     }
   }
 
+  // Fond de la bulle quand elle affiche un moment : on masque les traits, on met la photo et la couleur.
+  const imagesBulle = new Map();
+  function imageBulle(src) {
+    if (!imagesBulle.has(src)) {
+      const img = new Image();
+      img.src = src;
+      imagesBulle.set(src, img);
+    }
+    const img = imagesBulle.get(src);
+    return img.complete && img.naturalWidth ? img : null;
+  }
+
+  function dessinerFondBulle() {
+    if (contenuA < 0.01 || !viseAffiche) return;
+    const { Y } = geo;
+    const R = geo.Rc * 1.2, H = geo.Rc * 1.2;
+    const x0 = loupe.x - R;
+    const a = 0.97 * contenuA;
+    const sombre = ctx.createLinearGradient(x0, 0, x0 + 2 * R, 0);
+    sombre.addColorStop(0, 'rgba(13,15,34,0)');
+    sombre.addColorStop(0.16, `rgba(13,15,34,${a})`);
+    sombre.addColorStop(0.84, `rgba(13,15,34,${a})`);
+    sombre.addColorStop(1, 'rgba(13,15,34,0)');
+    ctx.fillStyle = sombre;
+    ctx.fillRect(x0, Y - H, 2 * R, 2 * H);
+
+    const photo = viseAffiche.photos[0] && imageBulle(viseAffiche.photos[0]);
+    if (photo) {
+      const h = hBande(loupe.x), w = R * 1.5;
+      const ech = Math.max(w / photo.naturalWidth, h / photo.naturalHeight);
+      const pw = photo.naturalWidth * ech, ph = photo.naturalHeight * ech;
+      ctx.globalAlpha = 0.42 * contenuA;
+      ctx.drawImage(photo, loupe.x - pw / 2, Y - ph / 2, pw, ph);
+      ctx.globalAlpha = 1;
+      const bords = ctx.createLinearGradient(loupe.x - w / 2, 0, loupe.x + w / 2, 0);
+      bords.addColorStop(0, `rgba(13,15,34,${a})`);
+      bords.addColorStop(0.3, 'rgba(13,15,34,0)');
+      bords.addColorStop(0.7, 'rgba(13,15,34,0)');
+      bords.addColorStop(1, `rgba(13,15,34,${a})`);
+      ctx.fillStyle = bords;
+      ctx.fillRect(loupe.x - w / 2, Y - H, w, 2 * H);
+    }
+
+    const teinte = ctx.createRadialGradient(loupe.x, Y, 0, loupe.x, Y, R);
+    teinte.addColorStop(0, couleurA(CALS[viseAffiche.calque].couleur, 0.26 * contenuA));
+    teinte.addColorStop(1, couleurA(CALS[viseAffiche.calque].couleur, 0));
+    ctx.fillStyle = teinte;
+    ctx.fillRect(x0, Y - H, 2 * R, 2 * H);
+  }
+
   function dessiner(revealX, actifsHaut, actifsBas, temps) {
     const { W, H, Y, dpr } = geo;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -524,7 +575,7 @@
 
     if (b > a) {
       const chemin = cheminBande(a, b, xs0 > -40, xs1 < W + 40);
-      const hMax = geo.Rc * 0.5;
+      const hMax = geo.Rc * 1.12;
       const grad = ctx.createLinearGradient(0, Y - hMax / 2, 0, Y + hMax / 2);
       grad.addColorStop(0, 'rgba(255,255,255,0.15)');
       grad.addColorStop(1, 'rgba(255,255,255,0.05)');
@@ -557,6 +608,7 @@
       ctx.clip(chemin);
       const libelles = graduations(revealX);
       dessinerPeriodes(revealX);
+      dessinerFondBulle();
       ctx.restore();
       dessinerLibelles(libelles); // sous la bande, hors du découpage
     }
@@ -594,14 +646,6 @@
           ctx.arc(e.xs, yb, 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-          if (!e.bas) {
-            ctx.strokeStyle = couleurA(coul, 0.7 * loupe.force);
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(e.xs, yb - 6);
-            ctx.lineTo(e.xs, yb - 14);
-            ctx.stroke();
-          }
         } else if (!e.bas) {
           ctx.fillStyle = couleurA(coul, Math.max(vis, 0.5 * clamp(e.v, 0, 1)));
           ctx.beginPath();
@@ -706,7 +750,6 @@
 
   /* ---------- Contenu affiché dans la loupe ---------- */
   const loupeInfo = $('#loupe-info');
-  const loupePhoto = $('#loupe-photo');
   let vise = null;        // moment visé par la loupe
   let viseAffiche = null; // moment dont le contenu est affiché
   let contenuA = 0;       // opacité animée du contenu
@@ -744,9 +787,7 @@
     loupeInfo.classList.remove('neuf');
     void loupeInfo.offsetWidth;
     loupeInfo.classList.add('neuf');
-    const photo = e.photos[0];
-    loupePhoto.style.backgroundImage = photo ? `url("${encodeURI(photo)}")` : 'none';
-    loupeEl.classList.toggle('avec-photo', !!photo);
+    if (e.photos[0]) imageBulle(e.photos[0]); // précharge
   }
 
   function majContenuLoupe() {

@@ -267,33 +267,12 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
   opacity: var(--contenu, 0);
 }
-.loupe-photo {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(50% - var(--bande, 40px) / 2);
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transition: opacity .4s;
-  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
-  mask-image: linear-gradient(to bottom, #000 35%, transparent);
-}
-.loupe.avec-photo .loupe-photo { opacity: .55; }
-.loupe-fenetre::before {
-  /* voile coloré derrière le texte */
-  content: "";
-  position: absolute;
-  inset: 0 0 50% 0;
-  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--c, #fff) 22%, transparent), transparent 70%);
-}
 .loupe-info {
   position: absolute;
   left: 50%;
-  bottom: calc(50% + var(--bande, 40px) / 2 + 22px);
-  width: 70%;
-  transform: translateX(-50%);
+  top: 50%;
+  width: 62%;
+  transform: translate(-50%, -50%);
   text-align: center;
   text-shadow: 0 1px 12px rgba(5, 6, 20, .9);
 }
@@ -317,6 +296,11 @@ button { font: inherit; color: inherit; }
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+@media (max-width: 719px) {
+  .loupe-info { width: 74%; }
+  .loupe-info h3 { font-size: 16px; }
+  .loupe-texte { display: none; }
 }
 .loupe { border-color: color-mix(in srgb, var(--c, #fff) calc(var(--contenu, 0) * 60%), rgba(255,255,255,.55)); }
 
