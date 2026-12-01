@@ -405,38 +405,6 @@ button { font: inherit; color: inherit; }
 .astuce { margin: 0; font-size: 12.5px; color: var(--doux); text-align: center; padding: 0 16px; transition: opacity 1s; }
 body.interagi .astuce { opacity: 0; }
 
-/* ---------- Petit globe des voyages ---------- */
-.globe {
-  position: fixed;
-  left: 22px;
-  bottom: 18px;
-  z-index: 4;
-  width: 190px;
-  text-align: center;
-  transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1);
-}
-.globe.masque { opacity: 0; transform: translateY(16px) scale(.95); pointer-events: none; }
-.globe canvas { display: block; width: 190px; height: 190px; cursor: grab; touch-action: none; }
-.globe-legende {
-  display: inline-block;
-  margin: 2px 0 0;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--verre);
-  border: 1px solid var(--bord);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 12px;
-  font-weight: 500;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: border-color .3s, color .3s;
-}
-.globe.focus .globe-legende { border-color: rgba(79, 220, 192, .5); color: #fff; }
-body.selection .globe { opacity: 0; pointer-events: none; }
-
 /* Carte dans la fiche d'un voyage */
 .modale-carte-voyage {
   margin: 4px 0 20px;
@@ -745,7 +713,6 @@ body.selection .globe { opacity: 0; pointer-events: none; }
   .modale-corps { padding: 18px 20px 20px; }
   .modale-galerie { padding: 12px 20px 0; }
   .detail-texte p { font-size: 15px; }
-  .globe { display: none; }
   .epoque-nom { top: 15vh; font-size: 12vw; }
   .modale-globe { height: 240px; }
   body.selection .entete,

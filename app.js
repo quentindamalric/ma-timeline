@@ -744,7 +744,6 @@
     dessiner(revealCourant, actifsHaut, actifsBas, maintenant);
 
     majContenuLoupe();
-    majGlobe();
     majEpoque(dt);
 
     // Loupe (cercle de verre)
@@ -1206,32 +1205,8 @@
 
   window.addEventListener('resize', () => { mesurer(); limiterCentre(); });
 
-  /* ---------- Petit globe des voyages ---------- */
+  /* ---------- Carte dans les fiches de voyage ---------- */
   let globeModale = null;
-  const globeEl = $('#globe');
-  const globeLegende = $('#globe-legende');
-  let globe = null, globeFocus = undefined;
-  if (voyages.length) {
-    globeEl.hidden = false;
-    const coul = CALS[voyages[0].evt.calque].couleur;
-    globe = new window.CarteVoyages.Globe($('#globe-canvas'), { maison, couleur: coul, onChoisir: (ev) => selectionner(ev) });
-    globe.setVoyages(voyages);
-    window.addEventListener('resize', () => globe.mesurer());
-  }
-  const nbPays = new Set(voyages.flatMap((v) => v.pays)).size;
-  function majGlobe() {
-    if (!globe) return;
-    const f = (sel && sel.voyage) || (vise && vise.voyage) || null;
-    const visible = voyages.some((v) => CALS[v.evt.calque].on);
-    globeEl.classList.toggle('masque', !visible || intro < 1);
-    if (f === globeFocus) return;
-    globeFocus = f;
-    globe.choisir(f);
-    globeEl.classList.toggle('focus', !!f);
-    globeLegende.textContent = f
-      ? `${f.evt.icone !== '✦' ? f.evt.icone + ' ' : ''}${f.evt.titre}`
-      : `🌍 ${nbPays} pays visité${nbPays > 1 ? 's' : ''}`;
-  }
 
   /* ---------- Ambiance des époques ---------- */
   let EPOQ = [];

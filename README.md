@@ -43,7 +43,7 @@ Si tu fais une faute de frappe, le site affiche un message rouge qui indique la 
 
 ### Les voyages sur le globe 🌍
 
-Pour qu'un voyage apparaisse sur le globe (en bas à gauche, et dans sa fiche), ajoute la liste des pays visités, dans l'ordre :
+Pour qu'un voyage affiche un globe avec son itinéraire dans sa fiche, ajoute la liste des pays visités, dans l'ordre :
 
 ```js
 pays: ["Pérou", "Bolivie", "Chili"],
