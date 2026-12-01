@@ -67,9 +67,17 @@ const EVENEMENTS = [
   { date: "2006-07", titre: "Bac en poche", icone: "🎓", calque: "etudes",
     description: "Le baccalauréat est en poche !" },
 
-  // Famille
+  // Aurélie & la famille
+  { date: "2005-01", titre: "Début de l'histoire avec Aurélie", icone: "❤️", calque: "perso",
+    description: "Quentin a 16 ans quand son histoire avec Aurélie commence." },
+  { date: "2017-07-01", fin: "2017-09-30", titre: "Grand voyage en Amérique latine", icone: "🌎", calque: "voyages",
+    lieu: "Amérique latine",
+    description: "Trois mois d'aventure en Amérique latine, de début juillet à fin septembre 2017." },
   { date: "2019-07-20", titre: "Mariage avec Aurélie", icone: "💍", calque: "perso",
     description: "Quentin et Aurélie se disent oui." },
+  { date: "2020-03", titre: "Voyage de noces", icone: "🏝️", calque: "voyages",
+    lieu: "Nouvelle-Zélande, puis Fidji",
+    description: "Le voyage de noces de Quentin et Aurélie : la Nouvelle-Zélande, puis les îles Fidji." },
   { date: "2020-12-05", titre: "Naissance d'Auguste", icone: "👶", calque: "perso",
     description: "Bienvenue à Auguste, le premier enfant de Quentin et Aurélie." },
   { date: "2024-02-08", titre: "Naissance de Maxime", icone: "👶", calque: "perso",

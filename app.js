@@ -121,7 +121,10 @@
   const tDebut = tNaiss - etendue * 0.035;
   const tFin = tMax + etendue * 0.06;
 
-  const ponctuels = evts.filter((e) => e.t1 == null);
+  // Les moments ponctuels, plus les périodes qui ont une icône (affichée au milieu de la période)
+  const ponctuels = evts.filter((e) => e.t1 == null || e.icone !== '✦');
+  for (const e of ponctuels) e.tm = e.t1 != null ? (e.t + e.t1) / 2 : e.t;
+  ponctuels.sort((a, b) => a.tm - b.tm);
   const periodes = evts.filter((e) => e.t1 != null);
   const haut = ponctuels.filter((e) => !e.bas);
   const bas = ponctuels.filter((e) => e.bas);
@@ -258,7 +261,7 @@
     const st = document.createElement('strong');
     st.textContent = e.titre;
     const em = document.createElement('em');
-    em.textContent = texteDate(e.d, true);
+    em.textContent = e.f ? `${texteDate(e.d, true)} → ${texteDate(e.f, true)}` : texteDate(e.d, true);
     et.append(st, em);
     if (e.description || e.photos.length) {
       const plus = document.createElement('span');
@@ -302,7 +305,7 @@
     const zoomRelatif = doux(2.2, 3.5, vue.echelle / echelleTout());
     const actifs = [];
     for (const e of liste) {
-      e.xu = versEcran(e.t);
+      e.xu = versEcran(e.tm);
       e.xs = poisson(e.xu);
       e.m = grossi(e.xu);
       const visible = CALS[e.calque].on && e.xs < revealX;
@@ -775,8 +778,7 @@
 
   function remplirLoupe(e) {
     loupeEl.style.setProperty('--c', CALS[e.calque].couleur);
-    const infos = [texteDate(e.d)];
-    if (e.f) infos[0] += ` → ${texteDate(e.f)}`;
+    const infos = [e.f ? `${texteDate(e.d, true)} → ${texteDate(e.f, true)}` : texteDate(e.d)];
     const age = phraseAge(e);
     if (age) infos.push(age.replace(/^.* avait /, ''));
     const quand = el('p', 'loupe-quand', `${e.icone !== '✦' ? e.icone + '  ' : ''}${infos.join(' · ')}`);
